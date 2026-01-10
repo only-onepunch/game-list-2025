@@ -28,13 +28,11 @@
             justify-content: center;
         }
 
-        /* 滚动条美化 */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 4px; }
         ::-webkit-scrollbar-thumb { background: var(--neon-blue); border-radius: 4px; box-shadow: 0 0 10px var(--neon-blue); }
         ::-webkit-scrollbar-thumb:hover { background: #fff; }
 
-        /* 背景光效 */
         .ambient-light {
             position: fixed; width: 600px; height: 600px;
             background: radial-gradient(circle, rgba(188, 19, 254, 0.15) 0%, transparent 70%);
@@ -90,7 +88,8 @@
             -webkit-mask-image: linear-gradient(to right, transparent, black 20%, black 80%, transparent);
         }
         .reel-track {
-            display: flex; align-items: center; height: 100%; position: absolute; left: 50%;
+            display: flex; align-items: center; height: 100%; 
+            position: absolute; left: 50%;
             will-change: transform;
         }
         .indicator {
@@ -113,7 +112,7 @@
             background: currentColor; box-shadow: 0 -2px 10px currentColor;
         }
 
-        /* 结果详情弹窗 */
+        /* 结果详情弹窗 - 修复版布局 */
         .modal-overlay {
             position: fixed; top: 0; left: 0; right: 0; bottom: 0;
             background: rgba(0,0,0,0.85); backdrop-filter: blur(10px);
@@ -123,11 +122,13 @@
         .modal-overlay.active { display: flex; opacity: 1; }
 
         .result-card {
-            width: 900px; max-width: 90vw; max-height: 85vh;
+            width: 900px; max-width: 90vw; 
+            height: 85vh; /* 强制固定高度 */
             background: #15151e; border: 1px solid rgba(255,255,255,0.15);
             border-radius: 16px; box-shadow: 0 30px 60px rgba(0,0,0,0.6);
             display: grid; grid-template-columns: 320px 1fr;
-            overflow: hidden; animation: slideUp 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            overflow: hidden; 
+            animation: slideUp 0.5s cubic-bezier(0.23, 1, 0.32, 1);
             position: relative;
         }
         .close-icon {
@@ -153,12 +154,22 @@
             text-shadow: 0 5px 15px rgba(0,0,0,0.8); z-index: 2;
         }
 
+        /* 右侧容器改为 Flex 布局 */
         .res-content {
-            padding: 40px; display: flex; flex-direction: column;
-            overflow-y: auto; max-height: 85vh;
+            display: flex; 
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden; /* 禁止外层滚动 */
+            padding: 0; /* padding 移到内部 */
             position: relative;
-            /* 增加底部内边距，防止被操作栏遮挡 */
-            padding-bottom: 120px; 
+        }
+
+        /* 中间文字区域 - 可滚动 */
+        .scroll-wrapper {
+            flex: 1; /* 占据剩余空间 */
+            overflow-y: auto; /* 仅此处滚动 */
+            padding: 40px;
+            padding-bottom: 20px;
         }
 
         .res-header { margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; }
@@ -181,8 +192,7 @@
             background: linear-gradient(145deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
             border: 1px solid rgba(255,255,255,0.08);
             border-radius: 8px; padding: 20px; 
-            /* 增加底部外边距，与按钮栏隔开 */
-            margin-bottom: 40px; 
+            margin-bottom: 20px; 
         }
         .ai-title {
             font-size: 0.9rem; letter-spacing: 1px; color: var(--neon-blue);
@@ -193,19 +203,19 @@
         .score-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
         .score-val { font-size: 2.5rem; font-weight: bold; color: #fff; font-family: 'Rajdhani'; line-height: 1; }
 
-        /* 底部操作栏 - 固定在容器底部 */
+        /* 底部操作栏 - 使用 Flex 固定 */
         .action-area {
-            /* 增加内边距，让按钮看起来更舒适 */
             padding: 30px 40px;
-            background: linear-gradient(to top, #15151e 95%, rgba(21, 21, 30, 0.8));
+            background: linear-gradient(to top, #15151e 95%, rgba(21, 21, 30, 0.95));
             display: flex; justify-content: flex-end; 
-            /* 增加按钮之间的间距 */
             gap: 20px;
             border-top: 1px solid rgba(255,255,255,0.05);
             z-index: 10;
+            flex-shrink: 0; /* 防止被压缩 */
+            position: relative;
         }
         .btn-mini {
-            padding: 12px 30px; /* 稍微加大按钮尺寸 */
+            padding: 12px 30px;
             font-size: 0.95rem; background: #222; 
             border: 1px solid #555; color: #ccc; cursor: pointer; 
             border-radius: 4px; transition: 0.2s;
@@ -262,34 +272,35 @@
             </div>
 
             <div class="res-content">
-                <div class="res-header">
-                    <h2 class="res-title" id="resName">游戏名称</h2>
-                    <div class="res-meta">
-                        <span class="tag" id="resGenre">流派</span>
-                        <span class="tag" id="resLabel">标签</span>
-                    </div>
-                </div>
-
-                <div class="res-desc" id="resDesc"></div>
-
-                <div class="ai-section">
-                    <div class="ai-title">AI 鉴赏分析</div>
-
-                    <div id="aiStartBtn" style="text-align: center; padding: 10px;">
-                        <button class="btn-mini btn-glow" onclick="callAI()">请求 AI 评分与点评</button>
-                    </div>
-
-                    <div id="aiLoader" style="text-align:center; padding:15px; display:none; color:#888;">正在连接 DeepSeek 神经网络...</div>
-
-                    <div id="aiResult" style="display:none; opacity:0; transition:opacity 0.5s;">
-                        <div class="score-row">
-                            <span class="score-val" id="aiScoreVal">--</span>
-                            <span style="color:#666; font-size:0.8rem;">/ 100 分</span>
+                <div class="scroll-wrapper">
+                    <div class="res-header">
+                        <h2 class="res-title" id="resName">游戏名称</h2>
+                        <div class="res-meta">
+                            <span class="tag" id="resGenre">流派</span>
+                            <span class="tag" id="resLabel">标签</span>
                         </div>
-                        <div style="color:#ddd; font-size:0.95rem; border-left:3px solid var(--neon-pink); padding-left:15px; line-height:1.6;" id="aiReasonText"></div>
+                    </div>
+
+                    <div class="res-desc" id="resDesc"></div>
+
+                    <div class="ai-section">
+                        <div class="ai-title">AI 鉴赏分析</div>
+
+                        <div id="aiStartBtn" style="text-align: center; padding: 10px;">
+                            <button class="btn-mini btn-glow" onclick="callAI()">请求 AI 评分与点评</button>
+                        </div>
+
+                        <div id="aiLoader" style="text-align:center; padding:15px; display:none; color:#888;">正在连接 DeepSeek 神经网络...</div>
+
+                        <div id="aiResult" style="display:none; opacity:0; transition:opacity 0.5s;">
+                            <div class="score-row">
+                                <span class="score-val" id="aiScoreVal">--</span>
+                                <span style="color:#666; font-size:0.8rem;">/ 100 分</span>
+                            </div>
+                            <div style="color:#ddd; font-size:0.95rem; border-left:3px solid var(--neon-pink); padding-left:15px; line-height:1.6;" id="aiReasonText"></div>
+                        </div>
                     </div>
                 </div>
-
                 <div class="action-area">
                     <button class="btn-mini" onclick="closeModal()">关闭界面</button>
                     <button class="btn-mini" style="background: white; color: black; border: none; font-weight: bold; padding: 12px 35px;" onclick="closeModal(); startGacha();">再次抽取</button>
@@ -316,8 +327,10 @@
             games.forEach(g => {
                 for(let i=0; i < Math.floor(g.weight/10); i++) pool.push(g);
             });
+            if(pool.length === 0) pool = games;
+
             const winner = pool[Math.floor(Math.random() * pool.length)];
-            currentGame = winner;
+            currentGame = winner; 
 
             const track = document.getElementById('reelTrack');
             track.innerHTML = '';
@@ -325,8 +338,8 @@
             track.style.transform = 'translateX(0)';
 
             const cardWidth = 220; 
-            const totalCards = 50;
-            const winnerIdx = 40;
+            const totalCards = 50; 
+            const winnerIdx = 40;  
 
             for(let i=0; i<totalCards; i++) {
                 const g = (i === winnerIdx) ? winner : games[Math.floor(Math.random() * games.length)];
@@ -336,19 +349,20 @@
                 div.innerHTML = `<div class="rarity">${g.rarity}</div><div class="name">${g.name}</div>`;
                 track.appendChild(div);
             }
+
             void track.offsetWidth;
 
-            const targetX = - (winnerIdx * cardWidth) + (window.innerWidth / 2) - (cardWidth / 2);
+            const centerPosition = (winnerIdx * cardWidth) + (cardWidth / 2);
             const offset = Math.floor(Math.random() * 20) - 10;
+            const finalTranslateX = -(centerPosition) + offset;
 
-            // 调整此处 duration 为 3.5s
             track.style.transition = 'transform 3.5s cubic-bezier(0.1, 1, 0.3, 1)';
-            track.style.transform = `translateX(${targetX + offset}px)`;
+            track.style.transform = `translateX(${finalTranslateX}px)`;
 
             setTimeout(() => {
                 layer.classList.remove('active');
                 showResult(winner);
-            }, 4000); // 延时也要相应缩短
+            }, 4000); 
         }
 
         function showResult(game) {
@@ -386,7 +400,9 @@
 
             const prompt = `
             请扮演一位专业的游戏鉴赏家“光头大魔王”。
-            根据以下游戏信息，给出一个0-100的评分，并给出一句有深度的游戏推荐（200字以内）。
+            根据以下游戏信息，给出一个十分严格的0-100的评分，并给出有深度的游戏优点介绍，禁止介绍缺点（200字以内）。
+            例如：评价《空洞骑士：丝之歌》：无敌大体量，隐藏路多到爆，让舔图玩家超级爽，细节爆炸，流程巨长，地图设计也是巧妙，新加入的祈愿系统也很好的优化了空洞引导弱的缺点。
+            评价《33号远征队》：美术超一流，地图大而丰富，剧情顺畅，灵光点的被动叠加设计很好玩，qte玩法尤其是格挡显著性增加交互性，今年玩过最好玩的单人游戏了
 
             必须严格按照以下 JSON 格式返回，不要包含 markdown：
             {
